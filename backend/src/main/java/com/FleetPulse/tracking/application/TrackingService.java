@@ -5,8 +5,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.FleetPulse.delivery.domain.AssignmentStatus;
 import com.FleetPulse.delivery.infrastructure.DeliveryAssignmentRepository;
 import com.FleetPulse.order.domain.OutboxEvent;
@@ -79,7 +79,7 @@ public class TrackingService {
 					new LocationEventPayload(request.shipmentId(), request.latitude(), request.longitude(), request.recordedAt()));
 			outbox.save(new OutboxEvent("LocationUpdated", "fleetpulse.tracking.location-updated.v1", session.getId(),
 					objectMapper.writeValueAsString(event)));
-		} catch (JsonProcessingException exception) { throw new IllegalStateException("Could not serialize location event", exception); }
+		} catch (JacksonException exception) { throw new IllegalStateException("Could not serialize location event", exception); }
 		return response;
 	}
 

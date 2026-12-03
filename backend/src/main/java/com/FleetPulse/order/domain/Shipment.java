@@ -62,6 +62,7 @@ public class Shipment {
 	@PrePersist void onCreate() { Instant now = Instant.now(); createdAt = now; updatedAt = now; }
 	@PreUpdate void onUpdate() { updatedAt = Instant.now(); }
 	public UUID getId() { return id; }
+	public CustomerOrder getOrder() { return order; }
 	public String getShipmentNumber() { return shipmentNumber; }
 	public UUID getOriginWarehouseId() { return originWarehouseId; }
 	public String getDestinationAddressSnapshot() { return destinationAddressSnapshot; }

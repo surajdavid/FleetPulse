@@ -4,8 +4,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.FleetPulse.delivery.api.DeliveryRequests.CreateDriverRequest;
 import com.FleetPulse.delivery.domain.AssignmentStatus;
 import com.FleetPulse.delivery.domain.DeliveryAssignment;
@@ -108,7 +108,7 @@ public class DeliveryService {
 			AssignmentEvent event = new AssignmentEvent(UUID.randomUUID(), type, 1, Instant.now(), "delivery-service", tenantId,
 					"DeliveryAssignment", aggregateId, correlationId, payload);
 			outbox.save(new OutboxEvent(type, topic, aggregateId, objectMapper.writeValueAsString(event)));
-		} catch (JsonProcessingException exception) { throw new IllegalStateException("Could not serialize delivery event", exception); }
+		} catch (JacksonException exception) { throw new IllegalStateException("Could not serialize delivery event", exception); }
 	}
 	public record AssignmentEventPayload(UUID assignmentId, UUID shipmentId, UUID driverId) { }
 	public record AssignmentEvent(UUID eventId, String eventType, int eventVersion, Instant occurredAt, String producer,

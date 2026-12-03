@@ -8,8 +8,8 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.UUID;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.FleetPulse.customer.application.CustomerAddressService;
 import com.FleetPulse.customer.application.CustomerService;
 import com.FleetPulse.order.api.OrderRequests.CreateOrderRequest;
@@ -80,7 +80,7 @@ public class OrderService {
 			shipmentId = shipment.getId();
 			shipment.addInitialStatus(actor);
 			order.addShipment(shipment);
-		} catch (JsonProcessingException exception) {
+		} catch (JacksonException exception) {
 			throw new IllegalStateException("Could not serialize destination address", exception);
 		}
 		CustomerOrder saved = orders.save(order);
@@ -90,7 +90,7 @@ public class OrderService {
 					new OrderCreatedPayload(saved.getId(), saved.getOrderNumber(), saved.getCustomerId(), saved.getCurrency(), saved.getTotal(),
 						shipmentId, request.originWarehouseId(), request.items().stream().map(item -> new OrderLine(item.sku(), item.quantity())).toList()));
 			outbox.save(new OutboxEvent("OrderCreated", "fleetpulse.order.order-created.v1", saved.getId(), objectMapper.writeValueAsString(event)));
-		} catch (JsonProcessingException exception) {
+		} catch (JacksonException exception) {
 			throw new IllegalStateException("Could not serialize order event", exception);
 		}
 		return saved;
@@ -114,7 +114,7 @@ public class OrderService {
 					new OrderStatusChangedPayload(shipmentId, "CANCELLED", reason));
 			outbox.save(new OutboxEvent("ShipmentStatusChanged", "fleetpulse.order.shipment-status-changed.v1", shipmentId,
 					objectMapper.writeValueAsString(event)));
-		} catch (JsonProcessingException exception) {
+		} catch (JacksonException exception) {
 			throw new IllegalStateException("Could not serialize shipment status event", exception);
 		}
 		try {
@@ -123,7 +123,7 @@ public class OrderService {
 					new OrderStatusChangedPayload(shipmentId, "CANCELLED", reason));
 			outbox.save(new OutboxEvent("ShipmentStatusChanged", "fleetpulse.order.shipment-status-changed.v1", shipmentId,
 					objectMapper.writeValueAsString(event)));
-		} catch (JsonProcessingException exception) {
+		} catch (JacksonException exception) {
 			throw new IllegalStateException("Could not serialize shipment status event", exception);
 		}
 	}

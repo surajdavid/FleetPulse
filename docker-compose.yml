@@ -14,9 +14,11 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_NUM_PARTITIONS: 3
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
     ports:
       - "9092:9092"
-
+    volumes:
+        - kafka-data:/tmp/kraft-combined-logs
   postgres:
     image: postgres:17-alpine
     environment:
@@ -37,6 +39,10 @@ services:
     image: redis:7-alpine
     ports:
       - "6379:6379"
-
+    command: [ "redis-server", "--appendonly", "yes" ]
+    volumes:
+      - redis-data:/data
 volumes:
   fleetpulse-postgres:
+  kafka-data:
+  redis-data:

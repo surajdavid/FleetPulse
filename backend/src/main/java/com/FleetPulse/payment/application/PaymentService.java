@@ -7,8 +7,8 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.UUID;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.FleetPulse.order.domain.CustomerOrder;
 import com.FleetPulse.order.domain.OutboxEvent;
 import com.FleetPulse.order.infrastructure.CustomerOrderRepository;
@@ -62,7 +62,7 @@ public class PaymentService {
 					new PaymentEventPayload(payment.getId(), payment.getOrderId(), payment.getAmount(), payment.getCurrency(), status, true));
 			outbox.save(new OutboxEvent(eventType, "fleetpulse.payment." + kebab(eventType) + ".v1", payment.getId(),
 					objectMapper.writeValueAsString(event)));
-		} catch (JsonProcessingException exception) {
+		} catch (JacksonException exception) {
 			throw new IllegalStateException("Could not serialize payment event", exception);
 		}
 		return payment;

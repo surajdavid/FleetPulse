@@ -24,8 +24,8 @@ import com.FleetPulse.inventory.infrastructure.StockMovementRepository;
 import com.FleetPulse.inventory.infrastructure.WarehouseRepository;
 import com.FleetPulse.order.domain.OutboxEvent;
 import com.FleetPulse.order.infrastructure.OutboxEventRepository;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.FleetPulse.platform.tenant.TenantContext;
 import com.FleetPulse.tenant.application.TenantAccessGuard;
 import org.springframework.stereotype.Service;
@@ -102,7 +102,7 @@ public class InventoryService {
 							.map(item -> new ReservedItem(item.getSku(), item.getQuantity())).toList()));
 			outbox.save(new OutboxEvent("InventoryReserved", "fleetpulse.inventory.inventory-reserved.v1",
 					reserved.getFirst().getId(), objectMapper.writeValueAsString(event)));
-		} catch (JsonProcessingException exception) { throw new IllegalStateException("Could not serialize inventory event", exception); }
+		} catch (JacksonException exception) { throw new IllegalStateException("Could not serialize inventory event", exception); }
 		return reserved;
 	}
 
@@ -112,7 +112,7 @@ public class InventoryService {
 					tenantId, "Shipment", shipmentId, correlationId, new InventoryRejectedPayload(shipmentId, sku));
 			outbox.save(new OutboxEvent("InventoryRejected", "fleetpulse.inventory.inventory-rejected.v1", shipmentId,
 					objectMapper.writeValueAsString(event)));
-		} catch (JsonProcessingException exception) { throw new IllegalStateException("Could not serialize inventory event", exception); }
+		} catch (JacksonException exception) { throw new IllegalStateException("Could not serialize inventory event", exception); }
 	}
 
 	private List<InventoryReservation> reserveForTenant(UUID tenantId, ReserveInventoryRequest request, String idempotencyKey) {
