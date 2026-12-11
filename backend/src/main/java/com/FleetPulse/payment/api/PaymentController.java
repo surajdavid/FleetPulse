@@ -15,12 +15,16 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
+@Tag(name = "Payment", description = "Payment API operations")
 @RequestMapping("/api/v1/payments")
 public class PaymentController {
 	private final PaymentService payments;
 	public PaymentController(PaymentService payments) { this.payments = payments; }
+@Operation(summary = "Create a simulated payment", description = "Create a simulated payment.")
 	@PostMapping
 	public ResponseEntity<PaymentResponse> simulate(@Valid @RequestBody SimulatePaymentRequest request,
 			@RequestHeader("Idempotency-Key") String key, HttpServletRequest servletRequest) {
@@ -29,6 +33,7 @@ public class PaymentController {
 		PaymentResponse response = PaymentResponse.from(payments.simulate(request, key, correlationId));
 		return ResponseEntity.created(URI.create("/api/v1/payments/" + response.id())).body(response);
 	}
+@Operation(summary = "Get a resource", description = "Get a resource.")
 	@GetMapping("/{paymentId}")
 	public PaymentResponse get(@PathVariable UUID paymentId) { return PaymentResponse.from(payments.get(paymentId)); }
 }
