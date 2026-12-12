@@ -1,11 +1,22 @@
 package com.FleetPulse.platform.security;
 
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
+
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -45,7 +56,28 @@ public class SecurityConfiguration {
 						.requestMatchers(HttpMethod.POST, "/api/v1/tracking/location-updates").hasAuthority("SCOPE_tracking:write")
 						.requestMatchers(HttpMethod.GET, "/api/v1/shipments/*/tracking").hasAuthority("SCOPE_tracking:read")
 						.anyRequest().authenticated())
-				.oauth2ResourceServer(resourceServer -> resourceServer.jwt(Customizer.withDefaults()))
+				.oauth2ResourceServer(resourceServer -> resourceServer.jwt(jwt ->
+						jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))
 				.build();
+	}
+
+	@Bean
+	Converter<Jwt, AbstractAuthenticationToken> jwtAuthenticationConverter() {
+		JwtGrantedAuthoritiesConverter scopeAuthorities = new JwtGrantedAuthoritiesConverter();
+		JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+		converter.setJwtGrantedAuthoritiesConverter(jwt -> {
+			Set<GrantedAuthority> authorities = new LinkedHashSet<>(scopeAuthorities.convert(jwt));
+			Object realmAccessClaim = jwt.getClaim("realm_access");
+			if (realmAccessClaim instanceof Map<?, ?> realmAccess
+					&& realmAccess.get("roles") instanceof Collection<?> roles) {
+				for (Object role : roles) {
+					if (role instanceof String roleName && !roleName.isBlank()) {
+						authorities.add(new SimpleGrantedAuthority("SCOPE_" + roleName));
+					}
+				}
+			}
+			return authorities;
+		});
+		return converter;
 	}
 }

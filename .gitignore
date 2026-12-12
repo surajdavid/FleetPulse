@@ -12,3 +12,6 @@
 .idea/
 target/
 .DS_Store
+
+# Local development credentials
+/.env
