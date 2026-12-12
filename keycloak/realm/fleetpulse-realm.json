@@ -1,0 +1,90 @@
+{
+  "realm": "fleetpulse",
+  "enabled": true,
+  "displayName": "FleetPulse Local Development",
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "roles": {
+    "realm": [
+      { "name": "platform:admin", "description": "May administer FleetPulse tenants." },
+      { "name": "tenants:members:write" },
+      { "name": "customers:read" },
+      { "name": "customers:write" },
+      { "name": "orders:read" },
+      { "name": "orders:write" },
+      { "name": "inventory:read" },
+      { "name": "inventory:write" },
+      { "name": "payments:read" },
+      { "name": "payments:write" },
+      { "name": "delivery:read" },
+      { "name": "delivery:write" },
+      { "name": "tracking:read" },
+      { "name": "tracking:write" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "fleetpulse-swagger",
+      "name": "FleetPulse Swagger UI",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "rootUrl": "http://localhost:8080",
+      "baseUrl": "http://localhost:8080/swagger-ui/index.html",
+      "redirectUris": [ "http://localhost:8080/swagger-ui/oauth2-redirect.html" ],
+      "webOrigins": [ "http://localhost:8080" ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "FleetPulse API audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "fleetpulse-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "false"
+          }
+        },
+        {
+          "name": "Tenant ID user attribute",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "tenant_id",
+            "claim.name": "tenant_id",
+            "jsonType.label": "String",
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "false",
+            "aggregate.attrs": "false"
+          }
+        },
+        {
+          "name": "Driver ID user attribute",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "driver_id",
+            "claim.name": "driver_id",
+            "jsonType.label": "String",
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "false",
+            "aggregate.attrs": "false"
+          }
+        }
+      ]
+    }
+  ]
+}

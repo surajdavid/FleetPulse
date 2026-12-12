@@ -23,6 +23,11 @@ spring:
         jwt:
           issuer-uri: ${FLEETPULSE_JWT_ISSUER_URI:http://localhost:8081/realms/fleetpulse}
           audiences: ${FLEETPULSE_JWT_AUDIENCE:fleetpulse-api}
+springdoc:
+  swagger-ui:
+    oauth:
+      client-id: fleetpulse-swagger
+      use-pkce-with-authorization-code-grant: true
 management:
   endpoints:
     web:
